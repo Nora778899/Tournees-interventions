@@ -19,12 +19,17 @@ BILAN_API = {"appels_api": 0, "erreurs": 0}
 
 def geocoder_une(adresse: str, ville: str, cp: str) -> tuple:
     params = {"q": f"{adresse} {ville}", "postcode": cp, "limit": 1}
-    BILAN_API["appels_api"] += 1
-    try:
-        reponse = requests.get(URL_BAN, params=params, timeout=10)
-    except requests.exceptions.RequestException:
-        print(f"Pas de réponse pour : {adresse}, {cp}")
-        return None
+       # si l'API ne repond pas, on reessaie une fois
+    for essai in range(2):
+        BILAN_API["appels_api"] += 1
+        try:
+            reponse = requests.get(URL_BAN, params=params, timeout=10)
+            break
+        except requests.exceptions.RequestException:
+            if essai == 1:
+                print(f"Pas de réponse pour : {adresse}, {cp}")
+                return None
+            time.sleep(1)
 
     if reponse.status_code != 200:
         print(f"Erreur {reponse.status_code} pour : {adresse}, {cp}")
