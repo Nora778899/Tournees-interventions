@@ -5,7 +5,9 @@ import os
 import time
 
 import pandas as pd
-import requests
+import requests 
+
+from nettoyage import nettoyer
 
 URL_BAN = "https://api-adresse.data.gouv.fr/search/"
 CACHE_PATH = "data/geocodage.json"
@@ -17,12 +19,17 @@ BILAN_API = {"appels_api": 0, "erreurs": 0}
 
 def geocoder_une(adresse: str, ville: str, cp: str) -> tuple:
     params = {"q": f"{adresse} {ville}", "postcode": cp, "limit": 1}
-    BILAN_API["appels_api"] += 1
-    try:
-        reponse = requests.get(URL_BAN, params=params, timeout=10)
-    except requests.exceptions.RequestException:
-        print(f"Pas de réponse pour : {adresse}, {cp}")
-        return None
+       # si l'API ne repond pas, on reessaie une fois
+    for essai in range(2):
+        BILAN_API["appels_api"] += 1
+        try:
+            reponse = requests.get(URL_BAN, params=params, timeout=10)
+            break
+        except requests.exceptions.RequestException:
+            if essai == 1:
+                print(f"Pas de réponse pour : {adresse}, {cp}")
+                return None
+            time.sleep(1)
 
     if reponse.status_code != 200:
         print(f"Erreur {reponse.status_code} pour : {adresse}, {cp}")
@@ -93,3 +100,11 @@ def geocoder(df: pd.DataFrame) -> pd.DataFrame:
 if __name__ == "__main__":
     print(geocoder_une("24 place de la Mairie", "Strasbourg", "67000"))
     print(geocoder_une("999 rue Imaginaire", "Rennes", "35000"))
+
+    # test sur tout le fichier
+    brut = pd.read_csv("data/4_interventions.csv",
+                       dtype={"code_postal": str}, encoding="utf-8")
+    geo = geocoder(nettoyer(brut))
+    faibles = geo[geo["score"] < 0.5]
+    print(f"{len(geo)} adresses, {len(faibles)} avec un score < 0.5")
+    print(faibles[["adresse", "ville", "score"]].to_string(index=False))
