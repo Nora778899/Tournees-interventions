@@ -5,7 +5,9 @@ import os
 import time
 
 import pandas as pd
-import requests
+import requests 
+
+from nettoyage import nettoyer
 
 URL_BAN = "https://api-adresse.data.gouv.fr/search/"
 CACHE_PATH = "data/geocodage.json"
@@ -93,3 +95,11 @@ def geocoder(df: pd.DataFrame) -> pd.DataFrame:
 if __name__ == "__main__":
     print(geocoder_une("24 place de la Mairie", "Strasbourg", "67000"))
     print(geocoder_une("999 rue Imaginaire", "Rennes", "35000"))
+
+    # test sur tout le fichier
+    brut = pd.read_csv("data/4_interventions.csv",
+                       dtype={"code_postal": str}, encoding="utf-8")
+    geo = geocoder(nettoyer(brut))
+    faibles = geo[geo["score"] < 0.5]
+    print(f"{len(geo)} adresses, {len(faibles)} avec un score < 0.5")
+    print(faibles[["adresse", "ville", "score"]].to_string(index=False))
