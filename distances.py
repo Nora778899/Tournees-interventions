@@ -1,10 +1,8 @@
-
-import pandas as pd
 import numpy as np
+import pandas as pd
 
 
 def haversine(lat1, lon1, lat2, lon2):
-
     R = 6371
 
     lat1 = np.radians(lat1)
@@ -17,15 +15,13 @@ def haversine(lat1, lon1, lat2, lon2):
 
     a = (
         np.sin(dlat / 2) ** 2
-        + np.cos(lat1) * np.cos(lat2)
-        * np.sin(dlon / 2) ** 2
+        + np.cos(lat1) * np.cos(lat2) * np.sin(dlon / 2) ** 2
     )
 
     return 2 * R * np.arcsin(np.sqrt(a))
 
 
 def distances(df):
-
     # Calcul des durées
     durees = df["duree_minutes"].to_numpy()
 
@@ -39,7 +35,6 @@ def distances(df):
 
     # Calculer les kilomètres de chaque technicien
     for tech, groupe in df.groupby("technicien"):
-
         lat = groupe["lat"].to_numpy()
         lon = groupe["lon"].to_numpy()
 
@@ -61,7 +56,5 @@ def distances(df):
 
 # Tester la formule
 if __name__ == "__main__":
-
     distance = haversine(48.8566, 2.3522, 43.2965, 5.3698)
-
     print("Distance Paris - Marseille :", round(float(distance), 1), "Km")
