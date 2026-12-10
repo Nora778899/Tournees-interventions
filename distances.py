@@ -64,4 +64,4 @@ if __name__ == "__main__":
 
     distance = haversine(48.8566, 2.3522, 43.2965, 5.3698)
 
-    print("Distance Paris - Marseille :", round(float(distance), 1), "km")
+    print("Distance Paris - Marseille :", round(float(distance), 1), "Km")
